@@ -6,17 +6,15 @@
 <?import javafx.scene.text.TextFlow?>
 
 <BorderPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="QuranSurahController" style="-fx-background-color: #f5f0e6;">
+            fx:controller="QuranSurahController" style="-fx-background-color: #f5f0e6;" stylesheets="@style.css" >
 
-    <!-- شريط الأدوات العلوي -->
     <top>
         <HBox spacing="10" style="-fx-padding: 10; -fx-background-color: #845a2f;" alignment="CENTER_LEFT">
-            <Button text="⬅ رجوع" fx:id="backButton" />
-            <Button text="▶ تشغيل" fx:id="playButton" />
+            <Button text="⬅"  onAction="#goBack" styleClass="back"/>
+            <Button text="▶ تشغيل" fx:id="playButton" styleClass="play" />
         </HBox>
     </top>
 
-    <!-- ScrollPane لعرض الآيات -->
     <center>
         <ScrollPane fitToWidth="true"
             fitToHeight="true"

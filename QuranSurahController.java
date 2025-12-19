@@ -1,11 +1,13 @@
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.text.TextFlow;
 import javafx.scene.text.Text;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.scene.Node;
-import javafx.scene.input.MouseEvent;
+import javafx.scene.Scene;
 import javafx.event.ActionEvent;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
@@ -28,104 +30,93 @@ public class QuranSurahController {
     private Button playButton;
 
     private MediaPlayer mediaPlayer;
+    private String audioUrl;
+    private int surahNumber;
 
-    private String audioUrl; // رابط صوت السورة
-
-    private int surahNumber; // رقم السورة لتحديد API
-    
-   // private Text surahTitleText;
-private Font surahFont;
-private Font ayahFont;
-
-private void loadFonts() {
-    surahFont = Font.loadFont(
-        getClass().getResourceAsStream("/fonts/UthmanicHafs.ttf"), 
-        40
-    );
-
-    ayahFont = Font.loadFont(
-        getClass().getResourceAsStream("/fonts/UthmanicHafs.ttf"), 
-        30
-    );
-}
+    private static final String BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
 
     public void initData(int surahNumber, String audioUrl) {
         this.surahNumber = surahNumber;
         this.audioUrl = audioUrl;
-        loadFonts();
-        loadSurah();
+
+        new Thread(this::loadSurahSafe).start();
+
         setupAudio();
-        
     }
 
-    private void loadSurah() {
-    textFlow.getChildren().clear();
-    try {
-        HttpClient client = HttpClient.newHttpClient();
-        
-        // **السطر الجديد للتحقق:**
-       String url = "http://api.alquran.cloud/v1/surah/" + surahNumber + "/ar.asad"; 
-System.out.println("Attempting to load URL: " + url);// <-- اطباعته في الكونسول
-        
-        HttpRequest versesRequest = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .build();
-HttpResponse<String> response = client.send(versesRequest, HttpResponse.BodyHandlers.ofString());
-int statusCode = response.statusCode(); // **إضافة هذا السطر**
+    // safe load
+    private void loadSurahSafe() {
+        try {
 
-if (statusCode != 200) {
-    System.err.println("API Request Failed. Status Code: " + statusCode);
-    // **تعديل رسالة الخطأ لتظهر الرمز**
-    textFlow.getChildren().add(new Text("عذراً، فشل تحميل الآيات. رمز الحالة: " + statusCode)); 
-    return;
-}
+            // url of surah
 
-        String responseBody = response.body();
+            HttpClient client = HttpClient.newHttpClient();
+            String url = "https://api.alquran.cloud/v1/surah/" + surahNumber + "/ar.asad";
+            HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        // **التحقق من أن الرد ليس فارغاً (الخطوة 2)**
-        if (responseBody == null || responseBody.isEmpty()) {
-            System.err.println("API Request returned empty body.");
-            textFlow.getChildren().add(new Text("عذراً، الرد من الخادم فارغ."));
-            return;
+            if (response.statusCode() != 200) {
+                showError("فشل تحميل السورة");
+                return;
+            }
+
+            JsonObject dataObject = JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonObject("data");
+            String surahNameArabic = dataObject.get("name").getAsString();
+            JsonArray verses = dataObject.getAsJsonArray("ayahs");
+
+            Platform.runLater(() -> renderSurah(surahNameArabic, verses));
+
+        } catch (Exception e) {
+            showError("خطأ في الاتصال بالإنترنت");
         }
-
-        // **الآن قم بالتحليل بأمان (الخطوة 3 - سطر 52 سابقاً)**
-       JsonObject dataObject = JsonParser.parseString(responseBody).getAsJsonObject().getAsJsonObject("data");
-       String surahNameArabic = dataObject.get("name").getAsString();
-JsonArray verses = dataObject.getAsJsonArray("ayahs"); // <-- اسم المصفوفة هو "ayahs" وليس "data"
- // اسم السورة بالعربي
-       // surahTitleText.setText(surahNameArabic); // تعيين الاسم العربي
-Text surahTitle = new Text("\n" + surahNameArabic + "\n\n");
-surahTitle.setFont(surahFont);
-surahTitle.setStyle("-fx-fill: #5a3e1b;");
-
-textFlow.getChildren().add(surahTitle);// الآن يمكنك التكرار على الآيات
-for (JsonElement v : verses) {
-    JsonObject ayah = v.getAsJsonObject();
-    
-    // **التصحيح 3: استخدام اسم الحقل 'text' و 'number' في API الجديد**
-    String text = ayah.get("text").getAsString(); 
-    int ayahNumber = ayah.get("number").getAsInt(); 
-
-    Text ayahNum = new Text("﴿" + ayahNumber + "﴾ ");
-    ayahNum.setFont(Font.font("Traditional Arabic", 18));
-    ayahNum.setStyle("-fx-fill: #8b6b3d;");
-    // ... (بقية منطق الخطوط لديك) ...
-    Text ayahText = new Text(text + "  ");
-    ayahText.setFont(ayahFont);
-    ayahText.setStyle("-fx-fill: #2b2b2b;");
-    textFlow.getChildren().addAll(ayahNum, ayahText);
-}
-
-        // ... (بقية منطق تحميل الآيات)
-
-    } catch (Exception e) {
-        e.printStackTrace();
-        // إظهار رسالة عامة للمستخدم
-        textFlow.getChildren().add(new Text("حدث خطأ غير متوقع أثناء معالجة البيانات."));
     }
-    
-}
+
+    // show the view
+    private void renderSurah(String surahNameArabic, JsonArray verses) {
+        textFlow.getChildren().clear();
+
+        Text surahTitle = new Text(surahNameArabic + "\n");
+        surahTitle.setFont(Font.font("Traditional Arabic", 34));
+        surahTitle.setStyle("-fx-fill: #442f15ff;");
+        textFlow.getChildren().add(surahTitle);
+
+        for (JsonElement v : verses) {
+            JsonObject ayah = v.getAsJsonObject();
+            String text = ayah.get("text").getAsString();
+            int ayahNumber = ayah.get("numberInSurah").getAsInt();
+
+            // handale the basmala
+            if (ayahNumber == 1 && surahNumber != 1 && surahNumber != 9
+                    && text.startsWith(BASMALA)) {
+
+                Text basmalaText = new Text(BASMALA + "\n");
+                basmalaText.setFont(Font.font("Traditional Arabic", 30));
+                basmalaText.setStyle("-fx-fill: #664720ff;");
+                textFlow.getChildren().add(basmalaText);
+
+                text = text.substring(BASMALA.length()).trim();
+            }
+
+            Text ayahText = new Text(text + " ");
+            ayahText.setFont(Font.font("Traditional Arabic", 26));
+            ayahText.setStyle("-fx-fill: #2b2b2b;");
+
+            Text ayahNum = new Text("﴿" + ayahNumber + "﴾ ");
+            ayahNum.setFont(Font.font("Traditional Arabic", 20));
+            ayahNum.setStyle("-fx-fill: #8b6b3dff;");
+
+            textFlow.getChildren().addAll(ayahText, ayahNum);
+        }
+    }
+
+    private void showError(String msg) {
+        Platform.runLater(() -> {
+            textFlow.getChildren().clear();
+            textFlow.getChildren().add(new Text(msg));
+        });
+    }
+
+    // control of audio
     private void setupAudio() {
         if (audioUrl != null && !audioUrl.isEmpty()) {
             Media media = new Media(audioUrl);
@@ -147,7 +138,21 @@ for (JsonElement v : verses) {
 
     @FXML
     private void goBack(ActionEvent event) {
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        stage.close(); // ممكن تعملي load للصفحة الرئيسية بدل الإغلاق
+        try {
+            if (mediaPlayer.getStatus() == MediaPlayer.Status.PLAYING) {
+                mediaPlayer.pause();
+            }
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("quran.fxml"));
+
+            Scene scene = new Scene(loader.load(), 900, 600);
+            Stage stage = (Stage) ((Node) event.getSource())
+                    .getScene().getWindow();
+
+            stage.setScene(scene);
+            stage.setTitle("القرآن الكريم");
+
+        } catch (Exception err) {
+            err.printStackTrace();
+        }
     }
 }

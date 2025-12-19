@@ -8,12 +8,12 @@
 
  <StackPane xmlns:fx="http://javafx.com/fxml/1"
         xmlns="http://javafx.com/javafx/21" fx:controller="HomeController"
-        prefHeight="600" prefWidth="800">
+        prefHeight="600" prefWidth="800" stylesheets="@style.css" >
 
     <ImageView fitHeight="-1" fitWidth="-1" preserveRatio="false" 
             StackPane.alignment="CENTER">
         <image>
-            <Image url="mushaf.png"/>
+            <Image url="images/mushaf.png"/>
         </image>
     </ImageView>
 
@@ -21,12 +21,7 @@
             
             onAction="#openQuran"
             StackPane.alignment="BOTTOM_CENTER" 
-            style="-fx-font-size: 20px; 
-                -fx-padding: 10 30; 
-                -fx-background-color: #845a2fff; 
-                -fx-text-fill: white; 
-                -fx-background-radius: 5; 
-                -fx-translate-y: -50;"
+            styleClass="login"
                />
 
 </StackPane>
