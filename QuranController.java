@@ -1,87 +1,69 @@
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.stage.Stage;
-import javafx.scene.Node;
-import javafx.scene.input.MouseEvent;
+
+import javafx.scene.layout.VBox;
 
 public class QuranController {
-
-    // send the surah to function call view
-
     @FXML
-    private void openFatiha(MouseEvent event) {
-        openPage("surah_view.fxml", 1, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/1.mp3",
-                "سورة الفاتحة", event);
-    }
+    private VBox surahBox;
+    private final String[] surahNames = {
+            "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس",
+            "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج",
+            "المؤمنون", "النور",
+            "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر",
+            "يس",
+            "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد",
+            "الفتح", "الحجرات", "ق",
+            "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة",
+            "الصف", "الجمعة", "المنافقون",
+            "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر",
+            "القيامة",
+            "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج",
+            "الطارق", "الأعلى", "الغاشية", "الفجر",
+            "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات",
+            "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد",
+            "الإخلاص",
+            "الفلق", "الناس"
+    };
 
-    @FXML
-    private void openBaqarah(MouseEvent event) {
-        openPage("surah_view.fxml", 2, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/2.mp3",
-                "سورة البقرة", event);
-    }
+    // show the button
+    
+    public void initialize() {
 
-    @FXML
-    private void openOmran(MouseEvent event) {
-        openPage("surah_view.fxml", 3, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/3.mp3",
-                "سورة ال عمران", event);
-    }
+        for (int i = 0; i < surahNames.length; i++) {
 
-    @FXML
-    private void openAlnisa(MouseEvent event) {
-        openPage("surah_view.fxml", 4, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/4.mp3",
-                "سورة النساء", event);
-    }
+            int surahNumber = i + 1;
 
-    @FXML
-    private void openAlMaidah(MouseEvent event) {
-        openPage("surah_view.fxml", 5, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/5.mp3",
-                "سورة المائده", event);
-    }
+            Button btn = new Button("سورة " + surahNames[i]);
 
-    @FXML
-    private void openAlAnam(MouseEvent event) {
-        openPage("surah_view.fxml", 6, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/6.mp3",
-                "سورة الأنعام", event);
-    }
+            btn.setMaxWidth(Double.MAX_VALUE);
+            btn.setPrefHeight(60);
+            btn.getStyleClass().add("quran-button");
 
-    @FXML
-    private void openAlAraf(MouseEvent event) {
-        openPage("surah_view.fxml", 7, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/7.mp3",
-                "سورة الاعراف", event);
-    }
+            btn.setOnAction(e -> openSurah(surahNumber, surahNames[surahNumber - 1]));
 
-    @FXML
-    private void openAlAnfal(MouseEvent event) {
-        openPage("surah_view.fxml", 8, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/8.mp3",
-                "سورة الانفال", event);
-    }
-
-    @FXML
-    private void openAtTawbah(MouseEvent event) {
-        openPage("surah_view.fxml", 9, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/9.mp3",
-                "سورة التوبة", event);
-    }
-
-    @FXML
-    private void openYunus(MouseEvent event) {
-        openPage("surah_view.fxml", 10, "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/10.mp3",
-                "سورة يونس", event);
+            surahBox.getChildren().add(btn);
+        }
     }
 
     // open view by the surah
 
-    private void openPage(String fxml, int surahNumber, String audioUrl, String title, MouseEvent event) {
+    private void openSurah(int surahNumber, String title) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxml));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("surah_view.fxml"));
             Scene scene = new Scene(loader.load(), 1200, 800);
+            String audioUrl = "https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmurattal/"
+                    + surahNumber + ".mp3";
 
             QuranSurahController controller = loader.getController();
             if (controller != null) {
                 controller.initData(surahNumber, audioUrl);
             }
 
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            Stage stage = (Stage) surahBox.getScene().getWindow();
 
             stage.setScene(scene);
             stage.setTitle(title);

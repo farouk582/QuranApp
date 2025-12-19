@@ -14,21 +14,10 @@
             prefHeight="600">
 
     <content>
-        <VBox alignment="TOP_CENTER" spacing="10" fillWidth="true">
+        <VBox fx:id="surahBox" alignment="TOP_CENTER" spacing="10" fillWidth="true">
             <padding>
                 <Insets top="20" right="20" bottom="20" left="20"/>
             </padding>
-
-            <Button text="سورة الفاتحة" onMouseClicked="#openFatiha" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة البقرة" onMouseClicked="#openBaqarah" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة ال عمران" onMouseClicked="#openOmran" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة النساء" onMouseClicked="#openAlnisa" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة المائده" onMouseClicked="#openAlMaidah" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة الأنعام" onMouseClicked="#openAlAnam" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة الاعراف" onMouseClicked="#openAlAraf" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة الانفال" onMouseClicked="#openAlAnfal" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة التوبة" onMouseClicked="#openAtTawbah" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
-            <Button text="سورة يونس" onMouseClicked="#openYunus" styleClass="quran-button" maxWidth="Infinity" prefHeight="60"/>
            
         </VBox>
     </content>
