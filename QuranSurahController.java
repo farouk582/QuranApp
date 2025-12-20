@@ -77,7 +77,7 @@ public class QuranSurahController {
 
         Text surahTitle = new Text(surahNameArabic + "\n");
         surahTitle.setFont(Font.font("Traditional Arabic", 34));
-        surahTitle.setStyle("-fx-fill: #442f15ff;");
+        surahTitle.setStyle("-fx-fill: #412e17ff;     -fx-font-weight: 500;");
         textFlow.getChildren().add(surahTitle);
 
         for (JsonElement v : verses) {
@@ -99,7 +99,7 @@ public class QuranSurahController {
 
             Text ayahText = new Text(text + " ");
             ayahText.setFont(Font.font("Traditional Arabic", 26));
-            ayahText.setStyle("-fx-fill: #2b2b2b;");
+            ayahText.setStyle("-fx-fill: #664720ff ;");
 
             Text ayahNum = new Text("﴿" + ayahNumber + "﴾ ");
             ayahNum.setFont(Font.font("Traditional Arabic", 20));

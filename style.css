@@ -17,25 +17,26 @@
     -fx-font-size: 20px;
     -fx-padding: 10 30;
     -fx-background-color: #845a2fff;
-    -fx-text-fill: white;
+     -fx-text-fill: #f6eed3ff;
     -fx-background-radius: 20;
     -fx-translate-y: -50;
 }
 
 .back {
-    -fx-font-size: 15px;
-    -fx-padding: 10 20;
-    -fx-background-color: #cdc3c3ff;
-    -fx-text-fill: black;
+    -fx-font-size: 22px;
+    -fx-padding: 5 10;
+    -fx-background-color: rgb(249, 239, 212);
+    -fx-text-fill: #664720ff;
     -fx-background-radius: 50;
-    -fx-translate-x: 10;
+    -fx-translate-x: 5;
+
 }
 
 .play {
     -fx-font-size: 15px;
-    -fx-padding: 10 10;
-    -fx-background-color: #cdc3c3ff;
-    -fx-text-fill: black;
+    -fx-padding: 10 20;
+    -fx-background-color: rgb(249, 239, 212);
+    -fx-text-fill: #664720ff;
     -fx-background-radius: 50;
-    -fx-translate-x: 20;
+    -fx-translate-x: 5;
 }
